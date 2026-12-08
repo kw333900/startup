@@ -35,3 +35,10 @@ It is when the data under the hood is accurately changed and reflected after the
 - User documents contain bcrypt password hashes, authentication tokens, ratings, and criteria.
 - Group membership is stored in MongoDB. Default groups are inserted only when they do not already exist, so app restarts preserve membership changes.
 
+## WebSocket and the Startup WebSocket deliverable
+
+- The Startup service authenticates `/ws` connections with the same HTTP-only login cookie used by the API.
+- When a rating is saved, the backend notifies connected users who share a group with the rater. The Groups page displays these messages in real time.
+- Vite proxies `/ws` to the local service during development; production uses the same secure site connection.
+- Verify the feature with two logged-in accounts that share a group: add a rating from one account and watch the other account's Groups page.
+
