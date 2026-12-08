@@ -2,17 +2,6 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import './groups.css';
 
-// This will be replaced with WebSocket messages
-const NOTIFICATION_POOL = [
-  { group: 'MyFam', member: 'Joe', movie: 'Terminator' },
-  { group: 'MyFam', member: 'Jill', movie: 'Barbie' },
-  { group: 'MyFam', member: 'Tim', movie: 'Casablanca' },
-  { group: 'MyFriends', member: 'Sam', movie: 'Jaws' },
-  { group: 'MyFriends', member: 'Ava', movie: 'Titanic' },
-  { group: 'MovieBuffs', member: 'Noah', movie: 'Gladiator' },
-  { group: 'MovieBuffs', member: 'Mia', movie: 'Up' },
-];
-
 function sortedRatings(list) {
   return [...list].sort((a, b) => b.rating - a.rating);
 }
@@ -25,6 +14,7 @@ export function Groups({ onUnauthorized }) {
   const [selectedMember, setSelectedMember] = React.useState(null);
   const [memberDetail, setMemberDetail] = React.useState(null);
   const [notifications, setNotifications] = React.useState([]);
+  const [connectionStatus, setConnectionStatus] = React.useState('Connecting to live group activity...');
   const [joinName, setJoinName] = React.useState('');
   const [joinMessage, setJoinMessage] = React.useState('');
   const [message, setMessage] = React.useState('');
@@ -81,19 +71,49 @@ export function Groups({ onUnauthorized }) {
   }, [selectedMember]);
 
   React.useEffect(() => {
-    // This will be replaced with WebSocket messages
-    const timer = setInterval(() => {
-      const names = groups.map((g) => g.name);
-      const options = NOTIFICATION_POOL.filter((n) => names.includes(n.group));
-      if (options.length === 0) return;
+    let stopped = false;
+    let reconnectTimer;
+    let webSocket;
 
-      const pick = options[Math.floor(Math.random() * options.length)];
-      const text = `${pick.member} rated "${pick.movie}" in ${pick.group}`;
-      setNotifications((prev) => [{ id: Date.now(), text }, ...prev].slice(0, 5));
-    }, 5000);
+    function connect() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      webSocket = new WebSocket(`${protocol}//${window.location.host}/ws`);
 
-    return () => clearInterval(timer);
-  }, [groups]);
+      webSocket.addEventListener('open', () => {
+        setConnectionStatus('Live group activity connected');
+      });
+
+      webSocket.addEventListener('message', (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type !== 'ratingAdded') return;
+          const groupText = data.groups.join(', ');
+          const text = `${data.member} rated "${data.name}" ${data.rating}/10 in ${groupText}`;
+          setNotifications((previous) => [
+            { id: `${Date.now()}-${Math.random()}`, text },
+            ...previous,
+          ].slice(0, 5));
+        } catch {
+          setConnectionStatus('Received an unreadable group activity message');
+        }
+      });
+
+      webSocket.addEventListener('close', () => {
+        if (stopped) return;
+        setConnectionStatus('Reconnecting to live group activity...');
+        reconnectTimer = window.setTimeout(connect, 3000);
+      });
+
+      webSocket.addEventListener('error', () => webSocket.close());
+    }
+
+    connect();
+    return () => {
+      stopped = true;
+      window.clearTimeout(reconnectTimer);
+      webSocket?.close();
+    };
+  }, []);
 
   function openGroup(name) {
     setGroupDetail(null);
@@ -286,7 +306,7 @@ export function Groups({ onUnauthorized }) {
     <main>
       <ul className="notification">
         {notifications.length === 0 ? (
-          <li className="player-name">No group activity yet</li>
+          <li className="player-name">{connectionStatus}; waiting for a group member to add a rating</li>
         ) : (
           notifications.map((n) => (
             <li key={n.id} className="player-name">

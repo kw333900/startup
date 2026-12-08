@@ -3,11 +3,13 @@ const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const uuid = require('uuid');
 const DB = require('./database.js');
+const peerProxy = require('./peerProxy.js');
 
 const app = express();
 const authCookieName = 'token';
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
 let httpServer;
+let peerConnection;
 
 const SEED_MEMBERS = {
   'seed-joe': {
@@ -158,11 +160,16 @@ apiRouter.post('/ratings', verifyAuth, async (req, res) => {
     return;
   }
 
-  const ratings = await DB.addRating(req.user.id, {
+  const savedRating = {
     id: uuid.v4(),
     name: name.trim(),
     rating,
     date,
+  };
+  const ratings = await DB.addRating(req.user.id, savedRating);
+  peerConnection.broadcastRating(req.user.id, {
+    ...savedRating,
+    member: req.user.email.split('@')[0],
   });
   res.send(ratings);
 });
@@ -274,9 +281,15 @@ async function start() {
   httpServer = app.listen(port, () => {
     console.log(`Listening on port ${port}`);
   });
+  peerConnection = peerProxy(httpServer, {
+    authCookieName,
+    findUser: DB.findUser,
+    getGroupsForUser: DB.getGroupsForUser,
+  });
 }
 
 async function shutdown() {
+  if (peerConnection) peerConnection.close();
   if (httpServer) {
     httpServer.close(async () => {
       await DB.close();
