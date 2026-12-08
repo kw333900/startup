@@ -142,11 +142,11 @@ MongoDB persistence is implemented in the backend and was verified locally by lo
 
 ## 🚀 WebSocket deliverable
 
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
+The WebSocket implementation is in place. Local two-account testing, production deployment, and the required commit are still pending.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [ ] **Prerequisites** - Simon WebSocket is deployed at [https://simon.tnratings.click](https://simon.tnratings.click) and works. The Startup WebSocket commit is still pending.
+- [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` accepts authenticated connections at `/ws` and checks group membership.
+- [x] **Frontend makes WebSocket connection** - The Groups page connects to `/ws`; Vite proxies WebSocket requests to the service during development.
+- [x] **Data sent over WebSocket connection** - After a rating is saved, the service sends its details to connected users who share a group with the rater.
+- [x] **WebSocket data displayed** - The Groups page displays live rating notifications and reconnects if the connection drops.
+- [ ] **Application is fully functional** - Pending local verification with two accounts and production deployment verification.
