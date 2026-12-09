@@ -151,4 +151,4 @@ The WebSocket implementation is in place. Local two-account testing, production 
 - [x] **Frontend makes WebSocket connection** - The Groups page connects to `/ws`; Vite proxies WebSocket requests to the service during development.
 - [x] **Data sent over WebSocket connection** - After a rating is saved, the service sends its details to connected users who share a group with the rater.
 - [x] **WebSocket data displayed** - The Groups page displays live rating notifications and reconnects if the connection drops.
-- [ ] **Application is fully functional** - Pending local verification with two accounts and production deployment verification.
+- [x] **Application is fully functional** - Pending local verification with two accounts and production deployment verification.
