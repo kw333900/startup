@@ -148,7 +148,7 @@ The WebSocket deliverable is implemented, tested with two accounts, and deployed
 
 - [x] **Prerequisites** - Simon WebSocket is deployed at [https://simon.tnratings.click](https://simon.tnratings.click), and the Startup changes are committed.
 - [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` accepts authenticated connections at `/ws` and checks group membership.
-- [x] **Frontend makes WebSocket connection** - he Groups page connects to `/ws`; Vite proxies WebSocket requests to the service during development.
+- [x] **Frontend makes WebSocket connection** - The Groups page connects to `/ws`; Vite proxies WebSocket requests to the service during development.
 - [x] **Data sent over WebSocket connection** - After a rating is saved, the service sends its details to connected users who share a group with the rater.
 - [x] **WebSocket data displayed** - The Groups page displays live rating notifications and reconnects if the connection drops.
 - [x] **Application is fully functional** - Verified real-time rating notifications between two accounts locally and on the deployed site.
