@@ -146,7 +146,7 @@ MongoDB persistence is implemented in the backend and was verified locally by lo
 
 The WebSocket implementation is in place. Local two-account testing, production deployment, and the required commit are still pending.
 
-- [ ] **Prerequisites** - Simon WebSocket is deployed at [https://simon.tnratings.click](https://simon.tnratings.click) and works. The Startup WebSocket commit is still pending.
+- [x] **Prerequisites** - Simon WebSocket is deployed at [https://simon.tnratings.click](https://simon.tnratings.click) and works. The Startup WebSocket commit is still pending.
 - [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` accepts authenticated connections at `/ws` and checks group membership.
 - [x] **Frontend makes WebSocket connection** - The Groups page connects to `/ws`; Vite proxies WebSocket requests to the service during development.
 - [x] **Data sent over WebSocket connection** - After a rating is saved, the service sends its details to connected users who share a group with the rater.
