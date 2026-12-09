@@ -194,6 +194,25 @@ apiRouter.get('/groups', verifyAuth, async (req, res) => {
   res.send(groups.map((group) => ({ name: group.name, memberCount: group.members.length })));
 });
 
+apiRouter.post('/groups', verifyAuth, async (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  if (!name || name.length > 40 || /[\u0000-\u001f\u007f]/u.test(name)) {
+    res.status(400).send({ msg: 'Group name must be 1 to 40 characters' });
+    return;
+  }
+
+  try {
+    await DB.createGroup(name, req.user.id);
+    res.status(201).send({ name });
+  } catch (err) {
+    if (err.code === 11000) {
+      res.status(409).send({ msg: 'A group with that name already exists' });
+      return;
+    }
+    throw err;
+  }
+});
+
 apiRouter.post('/groups/join', verifyAuth, async (req, res) => {
   const wanted = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
   const group = await DB.findGroupByName(wanted);
@@ -207,6 +226,7 @@ apiRouter.post('/groups/join', verifyAuth, async (req, res) => {
   }
 
   await DB.addGroupMember(group.name, req.user.id);
+  peerConnection.broadcastGroupUpdate(group.name);
   res.send({ name: group.name });
 });
 

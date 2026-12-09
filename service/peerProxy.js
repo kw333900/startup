@@ -106,13 +106,31 @@ function peerProxy(httpServer, { authCookieName, findUser, getGroupsForUser }) {
     }
   }
 
+  async function broadcastGroupUpdate(groupName) {
+    try {
+      const recipients = await Promise.all(
+        [...clients.entries()].map(async ([webSocket, userId]) => {
+          if (webSocket.readyState !== WebSocket.OPEN) return null;
+          const groups = await getGroupsForUser(userId);
+          return groups.some((group) => group.name === groupName) ? webSocket : null;
+        })
+      );
+
+      for (const webSocket of recipients) {
+        if (webSocket) webSocket.send(JSON.stringify({ type: 'groupUpdated', groupName }));
+      }
+    } catch (error) {
+      console.error(`WebSocket group update failed: ${error.name}: ${error.message}`);
+    }
+  }
+
   function close() {
     clearInterval(heartbeat);
     for (const webSocket of webSocketServer.clients) webSocket.close(1001, 'Server shutting down');
     webSocketServer.close();
   }
 
-  return { broadcastRating, close };
+  return { broadcastGroupUpdate, broadcastRating, close };
 }
 
 module.exports = peerProxy;

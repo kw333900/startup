@@ -17,6 +17,8 @@ export function Groups({ onUnauthorized }) {
   const [connectionStatus, setConnectionStatus] = React.useState('Connecting to live group activity...');
   const [joinName, setJoinName] = React.useState('');
   const [joinMessage, setJoinMessage] = React.useState('');
+  const [createName, setCreateName] = React.useState('');
+  const [createMessage, setCreateMessage] = React.useState('');
   const [message, setMessage] = React.useState('');
 
   function handleUnauthorized() {
@@ -86,6 +88,10 @@ export function Groups({ onUnauthorized }) {
       webSocket.addEventListener('message', (event) => {
         try {
           const data = JSON.parse(event.data);
+          if (data.type === 'groupUpdated') {
+            loadGroups();
+            return;
+          }
           if (data.type !== 'ratingAdded') return;
           const groupText = data.groups.join(', ');
           const text = `${data.member} rated "${data.name}" ${data.rating}/10 in ${groupText}`;
@@ -164,6 +170,41 @@ export function Groups({ onUnauthorized }) {
       }
     } catch {
       setJoinMessage('Could not reach the server.');
+    }
+  }
+
+  async function handleCreateGroup(event) {
+    event.preventDefault();
+    const wanted = createName.trim();
+    try {
+      const response = await fetch('/api/groups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: wanted }),
+      });
+      if (response.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      if (response.status === 409) {
+        setCreateMessage(`A group named "${wanted}" already exists.`);
+        return;
+      }
+      if (response.status === 400) {
+        setCreateMessage('Enter a group name with 1 to 40 characters.');
+        return;
+      }
+      if (!response.ok) {
+        setCreateMessage('Could not create that group.');
+        return;
+      }
+
+      const data = await response.json();
+      setCreateMessage(`Created ${data.name}. You are now a member.`);
+      setCreateName('');
+      await loadGroups();
+    } catch {
+      setCreateMessage('Could not reach the server.');
     }
   }
 
@@ -298,6 +339,22 @@ export function Groups({ onUnauthorized }) {
           </button>
         </form>
         {joinMessage && <p>{joinMessage}</p>}
+
+        <form onSubmit={handleCreateGroup} className="input-group mt-3 mb-2">
+          <input
+            className="form-control"
+            type="text"
+            placeholder="create a new group"
+            value={createName}
+            onChange={(e) => setCreateName(e.target.value)}
+            maxLength={40}
+            required
+          />
+          <button type="submit" className="btn btn-primary">
+            Create group
+          </button>
+        </form>
+        {createMessage && <p>{createMessage}</p>}
       </>
     );
   }

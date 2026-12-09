@@ -34,6 +34,7 @@ It is when the data under the hood is accurately changed and reflected after the
 - The backend connects to the `tnratings` database through `service/database.js`.
 - User documents contain bcrypt password hashes, authentication tokens, ratings, and criteria.
 - Group membership is stored in MongoDB. Default groups are inserted only when they do not already exist, so app restarts preserve membership changes.
+- Users can create a group; its creator is added as the first member, and other users can join by entering its name.
 
 ## WebSocket and the Startup WebSocket deliverable
 

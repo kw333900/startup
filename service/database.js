@@ -16,6 +16,7 @@ const defaultGroups = [
   { name: 'MyFriends', members: ['seed-sam', 'seed-ava'] },
   { name: 'MovieBuffs', members: ['seed-noah', 'seed-mia'] },
 ];
+const groupNameCollation = { locale: 'en', strength: 2 };
 
 async function connect() {
   await client.connect();
@@ -30,6 +31,11 @@ async function connect() {
     );
   }
 
+  await groupCollection.createIndex(
+    { name: 1 },
+    { unique: true, collation: groupNameCollation }
+  );
+
   console.log(`DB connected to ${config.hostname}`);
 }
 
@@ -43,10 +49,6 @@ async function findUser(field, value) {
 
 async function addUser(user) {
   await userCollection.insertOne(user);
-  await groupCollection.updateMany(
-    { name: { $in: ['MyFam', 'MyFriends'] } },
-    { $addToSet: { members: user.id } }
-  );
 }
 
 async function updateUserToken(userId, token) {
@@ -73,9 +75,16 @@ async function getGroupsForUser(userId) {
 }
 
 async function findGroupByName(name) {
-  const groups = await groupCollection.find().toArray();
-  const wanted = name.toLowerCase();
-  return groups.find((group) => group.name.toLowerCase() === wanted) ?? null;
+  return groupCollection.findOne(
+    { name },
+    { collation: groupNameCollation }
+  );
+}
+
+async function createGroup(name, userId) {
+  const group = { name, members: [userId] };
+  await groupCollection.insertOne(group);
+  return group;
 }
 
 async function addGroupMember(groupName, userId) {
@@ -94,6 +103,7 @@ module.exports = {
   addGroupMember,
   addRating,
   addUser,
+  createGroup,
   close,
   connect,
   findGroupByName,

@@ -31,6 +31,7 @@ T.N. Ratings: Don't just watch movies. Remember them.
 - Ability to quickly add to 'MyRatings' page
 - All ratings persistently stored to T.N. Database
 - Ability to join groups with other users to see their ratings as well
+- Ability to create a group and add other users by group name
 - Asynchronous messages to other group members when a rating is added
 
 ### Technologies
@@ -49,6 +50,7 @@ I am going to use the required technologies in the following ways.
   - login
   - add rating
   - join group
+  - create group
   - displaying a random quote using the https://quote.cs260.click service
 - **DB/Login** - T.N. Database registers and logs in users. Securely stores user info. Persists all ratings. Can't add or join unless authenticated.
 - **WebSocket** - When any group member adds a rating, every other group member is notified.
